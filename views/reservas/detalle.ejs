@@ -1,0 +1,109 @@
+<section>
+    <p>RESERVAS DE SALAS DE ESTUDIO</p>
+
+    <h2>Detalle de la reserva</h2>
+
+    <p>
+        Consultá la información registrada para
+        esta reserva de sala de estudio.
+    </p>
+
+    <article class="reserva-card">
+        <h3>Reserva #<%= reserva.id %>
+        </h3>
+
+        <p>
+            <strong>Estudiante:</strong>
+            <%= reserva.estudiante %>
+        </p>
+
+        <p>
+            <strong>Correo electrónico:</strong>
+            <%= reserva.email %>
+        </p>
+
+        <p>
+            <strong>Sala:</strong>
+            <%= reserva.sala %>
+        </p>
+
+        <p>
+            <strong>Fecha:</strong>
+            <%= reserva.fecha %>
+        </p>
+
+        <p>
+            <strong>Turno:</strong>
+            <%= reserva.turno %>
+        </p>
+
+        <p>
+            <strong>Cantidad de personas:</strong>
+            <%= reserva.personas %>
+        </p>
+
+        <p>
+            <strong>Estado:</strong>
+
+            <% if (reserva.estado==="confirmada" ) { %>
+                <span class="estado-reserva estado-confirmada">
+                    Confirmada
+                </span>
+                <% } else if (reserva.estado==="pendiente" ) { %>
+                    <span class="estado-reserva estado-pendiente">
+                        Pendiente
+                    </span>
+                    <% } else { %>
+                        <span class="estado-reserva estado-sin-definir">
+                            Sin definir
+                        </span>
+                        <% } %>
+        </p>
+    </article>
+
+    <% if (!reserva.propietario) { %>
+        <div class="alerta">
+            <p>
+                Esta reserva es anterior a la regla de propiedad y no tiene
+                una cuenta creadora asociada. Se puede consultar, pero no
+                editar ni eliminar desde esta aplicación.
+            </p>
+        </div>
+    <% } %>
+
+    <div class="botones">
+        <a href="/reservas" class="boton boton-secundario">
+            Volver a reservas
+        </a>
+
+        <% if (usuario && usuario.id === reserva.propietario) { %>
+            <a href="/reservas/<%= reserva.id %>/autor" class="boton boton-secundario">
+                Ver cuenta creadora
+            </a>
+
+            <a href="/reservas/<%= reserva.id %>/editar" class="boton">
+                Editar esta reserva
+            </a>
+
+            <a
+                href="/reservas/<%= reserva.id %>/estado"
+                class="boton boton-secundario"
+            >
+                Cambiar solo el estado
+            </a>
+
+            <a
+                href="/reservas/<%= reserva.id %>/eliminar"
+                class="boton boton-secundario"
+            >
+                Eliminar reserva
+            </a>
+        <% } %>
+
+        <% if (usuario) { %>
+            <a href="/reservas/nueva" class="boton boton-secundario">
+                Crear otra reserva
+            </a>
+        <% } %>
+    </div>
+</section>

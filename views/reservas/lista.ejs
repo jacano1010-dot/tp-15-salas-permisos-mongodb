@@ -1,0 +1,225 @@
+<section>
+    <p>GESTIÓN DE SALAS DE ESTUDIO</p>
+
+    <h2>Reservas registradas</h2>
+
+    <p>
+        Buscá por parte del nombre del estudiante, filtrá por sala
+        y recorré los resultados por páginas.
+    </p>
+
+    <form class="formulario" action="/reservas" method="GET" aria-label="Consultar reservas">
+        <div class="formulario-grupo">
+            <label for="q">Buscar por estudiante</label>
+
+            <input
+                id="q"
+                name="q"
+                type="text"
+                maxlength="60"
+                value="<%= criterios.q %>"
+                placeholder="Fragmento del nombre"
+            >
+        </div>
+
+        <div class="formulario-grupo">
+            <label for="sala">Sala</label>
+
+            <input
+                id="sala"
+                name="sala"
+                type="text"
+                maxlength="80"
+                value="<%= criterios.sala %>"
+                list="opciones-sala"
+                placeholder="Todas las salas"
+            >
+
+            <datalist id="opciones-sala">
+                <% salasPermitidas.forEach((sala)=> { %>
+                    <option value="<%= sala %>"></option>
+                <% }) %>
+            </datalist>
+        </div>
+
+        <div class="formulario-grupo">
+            <label for="orden">Ordenar por</label>
+
+            <select id="orden" name="orden">
+                <option value="estudiante" <%= criterios.orden==="estudiante" ? "selected" : "" %>>
+                    Estudiante
+                </option>
+
+                <option value="personas-asc" <%= criterios.orden==="personas-asc" ? "selected" : "" %>>
+                    Personas: de menor a mayor
+                </option>
+
+                <option value="personas-desc" <%= criterios.orden==="personas-desc" ? "selected" : "" %>>
+                    Personas: de mayor a menor
+                </option>
+            </select>
+        </div>
+
+        <div class="formulario-grupo">
+            <label for="limite">Resultados por página</label>
+
+            <%
+                const cantidades = [1, 2, 5, 10, 20];
+                const limiteActual = Number(criterios.limite);
+
+                if (!cantidades.includes(limiteActual)) {
+                    cantidades.push(limiteActual);
+                    cantidades.sort((a, b) => a - b);
+                }
+            %>
+
+            <select id="limite" name="limite">
+                <% cantidades.forEach((cantidad)=> { %>
+                    <option value="<%= cantidad %>" <%= limiteActual===cantidad ? "selected" : "" %>>
+                        <%= cantidad %>
+                    </option>
+                <% }) %>
+            </select>
+        </div>
+
+        <div class="botones">
+            <button type="submit" class="boton">
+                Buscar
+            </button>
+
+            <a href="/reservas" class="boton boton-secundario">
+                Limpiar
+            </a>
+
+            <% if (usuario) { %>
+                <a href="/reservas/nueva" class="boton boton-secundario">
+                    Nueva reserva
+                </a>
+            <% } %>
+        </div>
+    </form>
+
+    <% if (resultado.total===0) { %>
+        <div class="alerta">
+            <h3>No hay coincidencias</h3>
+
+            <p>
+                Ninguna reserva cumple los criterios enviados.
+                Probá con otro nombre o limpiá los filtros.
+            </p>
+        </div>
+        <% } else if (reservas.length===0) { %>
+            <div class="alerta">
+                <h3>Página fuera de resultados</h3>
+
+                <p>
+                    Se encontraron <%= resultado.total %> reservas,
+                    pero la página <%= resultado.pagina %> no tiene datos.
+                </p>
+
+                <a href="<%= enlacePagina(1) %>" class="boton">
+                    Ir a la primera página
+                </a>
+            </div>
+            <% } else { %>
+                <p>
+                    Página <%= resultado.pagina %> de <%= resultado.paginas %>
+                    — <%= resultado.total %> reservas encontradas.
+                </p>
+
+                <div class="reservas">
+                    <% reservas.forEach((reserva)=> { %>
+                        <article class="reserva-card">
+
+                            <h3>Reserva #<%= reserva.id %>
+                            </h3>
+
+                            <p>
+                                <strong>Estudiante:</strong>
+                                <%= reserva.estudiante %>
+                            </p>
+
+                            <p>
+                                <strong>Sala:</strong>
+                                <%= reserva.sala %>
+                            </p>
+
+                            <p>
+                                <strong>Fecha:</strong>
+                                <%= reserva.fecha %>
+                            </p>
+
+                            <p>
+                                <strong>Turno:</strong>
+                                <%= reserva.turno %>
+                            </p>
+
+                            <p>
+                                <strong>Personas:</strong>
+                                <%= reserva.personas %>
+                            </p>
+
+                            <p>
+                                <strong>Estado:</strong>
+
+                                <% if (reserva.estado==="confirmada" ) { %>
+                                    <span class="estado-reserva estado-confirmada">
+                                        Confirmada
+                                    </span>
+                                    <% } else if (reserva.estado==="pendiente" ) { %>
+                                        <span class="estado-reserva estado-pendiente">
+                                            Pendiente
+                                        </span>
+                                        <% } else { %>
+                                            <span class="estado-reserva estado-sin-definir">
+                                                Sin definir
+                                            </span>
+                                            <% } %>
+                            </p>
+
+                            <a href="/reservas/<%= reserva.id %>" class="boton">
+                                Ver detalle
+                            </a>
+
+                            <% if (usuario && usuario.id === reserva.propietario) { %>
+                                <a
+                                    href="/reservas/<%= reserva.id %>/editar"
+                                    class="boton boton-secundario"
+                                >
+                                    Editar
+                                </a>
+
+                                <a
+                                    href="/reservas/<%= reserva.id %>/estado"
+                                    class="boton boton-secundario"
+                                >
+                                    Cambiar estado
+                                </a>
+
+                                <a
+                                    href="/reservas/<%= reserva.id %>/eliminar"
+                                    class="boton boton-secundario"
+                                >
+                                    Eliminar
+                                </a>
+                            <% } %>
+
+                        </article>
+                        <% }) %>
+                </div>
+
+                <div class="botones">
+                    <% if (resultado.pagina > 1) { %>
+                        <a href="<%= enlacePagina(resultado.pagina - 1) %>" class="boton boton-secundario">
+                            Anterior
+                        </a>
+                    <% } %>
+
+                    <% if (resultado.pagina < resultado.paginas) { %>
+                        <a href="<%= enlacePagina(resultado.pagina + 1) %>" class="boton">
+                            Siguiente
+                        </a>
+                    <% } %>
+                </div>
+                <% } %>
+</section>

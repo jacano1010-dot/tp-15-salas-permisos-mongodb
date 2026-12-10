@@ -1,0 +1,79 @@
+<section>
+  <p><%= seccion %></p>
+
+  <h2>Cambiar estado de la reserva</h2>
+
+  <p>
+    Esta pantalla cambia únicamente el estado de la reserva
+    <strong>#<%= id %></strong>. Los otros seis campos y el identificador
+    se conservan sin modificaciones.
+  </p>
+
+  <p>
+    Estado actual: <strong><%= estadoActual || 'sin definir' %></strong>
+  </p>
+
+  <% if (errores && errores.length > 0) { %>
+    <div class="alerta" role="alert">
+      <h3>No se pudo cambiar el estado</h3>
+
+      <ul>
+        <% errores.forEach((error) => { %>
+          <li><%= error %></li>
+        <% }) %>
+      </ul>
+
+      <p>
+        El valor recibido se conserva en el formulario.
+        El documento guardado no cambió.
+      </p>
+    </div>
+  <% } %>
+
+  <form
+    class="formulario"
+    action="/reservas/<%= id %>/estado"
+    method="POST"
+  >
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="formulario-grupo">
+      <label for="estado">
+        Nuevo estado
+      </label>
+
+      <select id="estado" name="estado" required>
+        <option value="" disabled <%= valores.estado ? "" : "selected" %>>
+          Seleccionar estado (no seleccionable)
+        </option>
+
+        <% if (valores.estado && !estadosPermitidos.includes(valores.estado)) { %>
+          <option value="<%= valores.estado %>" selected>
+            <%= valores.estado %> (valor recibido)
+          </option>
+        <% } %>
+
+        <% estadosPermitidos.forEach((estado) => { %>
+          <option
+            value="<%= estado %>"
+            <%= valores.estado === estado ? "selected" : "" %>
+          >
+            <%= estado %>
+          </option>
+        <% }) %>
+      </select>
+    </div>
+
+    <button type="submit" class="boton">
+      Guardar estado
+    </button>
+  </form>
+
+  <div class="botones">
+    <a
+      href="/reservas/<%= id %>"
+      class="boton boton-secundario"
+    >
+      Cancelar y volver al detalle
+    </a>
+  </div>
+</section>

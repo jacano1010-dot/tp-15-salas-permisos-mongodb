@@ -1,0 +1,39 @@
+<section>
+    <p>LECTURA PRIVADA</p>
+
+    <h2>Cuenta creadora</h2>
+
+    <p>
+        Reserva <strong>#<%= id %></strong>.
+    </p>
+
+    <% if (autor) { %>
+        <article class="reserva-card">
+            <p>
+                <strong>Cuenta que creó la reserva:</strong>
+                <%= autor.email %>
+            </p>
+        </article>
+
+        <p class="ayuda">
+            Este email se muestra solo en esta lectura privada del propietario.
+            No aparece en el listado público y el hash de la contraseña nunca
+            se expone.
+        </p>
+    <% } else { %>
+        <div class="alerta" role="alert">
+            <h3>Cuenta no disponible</h3>
+
+            <p>
+                La cuenta creadora ya no existe. La reserva sigue siendo
+                consultable, pero no se asigna automáticamente a otra cuenta.
+            </p>
+        </div>
+    <% } %>
+
+    <div class="botones">
+        <a href="/reservas/<%= id %>" class="boton boton-secundario">
+            Volver al detalle
+        </a>
+    </div>
+</section>

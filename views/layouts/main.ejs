@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sistema de reservas de salas de estudio">
+    <title>
+        <%= titulo %> | UNCA Reservas
+    </title>
+    <link rel="stylesheet" href="/css/estilos.css">
+</head>
+
+<body>
+    <header class="encabezado">
+        <nav class="barra-navegacion">
+            <a href="/" class="marca">
+                <span class="marca-icono">U</span>
+                <span class="marca-texto">
+                    <strong>UNCA | Reservas</strong>
+                    <small>Salas de estudio</small>
+                </span>
+            </a>
+
+            <ul class="menu">
+                <li><a href="/">Inicio</a></li>
+                <li><a href="/reservas">Salas y reservas</a></li>
+                <% if (usuario) { %>
+                    <li><a href="/reservas/nueva">Nueva reserva</a></li>
+                <% } %>
+                <li><a href="/estado">Estado</a></li>
+            </ul>
+
+            <div class="sesion">
+                <% if (usuario) { %>
+                    <span class="sesion-email">Sesión: <%= usuario.email %></span>
+                    <form action="/auth/salir" method="post" class="sesion-salir">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <button type="submit">Cerrar sesión</button>
+                    </form>
+                <% } else { %>
+                    <a href="/auth/registro">Crear cuenta</a>
+                    <a href="/auth/login">Iniciar sesión</a>
+                <% } %>
+            </div>
+        </nav>
+    </header>
+
+    <main class="contenido-principal">
+        <%- body %>
+    </main>
+
+    <footer class="pie-pagina">
+        <div class="footer-contenido">
+            <p>UNCA | Sistema de Reservas de Salas de Estudio</p>
+            <p>Desarrollo Back-End · Trabajo Práctico 07</p>
+            <small>Solicitud: <%= solicitudId %></small>
+        </div>
+    </footer>
+</body>
+
+</html>

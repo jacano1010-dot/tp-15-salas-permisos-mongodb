@@ -1,0 +1,77 @@
+<section>
+  <p><%= seccion %></p>
+
+  <h2>Eliminar reserva</h2>
+
+  <div class="alerta" role="alert">
+    <h3>Esta acción es permanente</h3>
+
+    <p>
+      La reserva se borrará de la base de datos y no se podrá recuperar
+      desde esta aplicación. Recargar o cancelar esta pantalla no elimina
+      ningún dato.
+    </p>
+  </div>
+
+  <article class="reserva-card">
+    <h3>Reserva #<%= id %></h3>
+
+    <p>
+      <strong>Estudiante:</strong>
+      <%= reserva ? reserva.estudiante : '' %>
+    </p>
+
+    <p>
+      <strong>Sala:</strong>
+      <%= reserva ? reserva.sala : '' %>
+    </p>
+
+    <p>
+      <strong>Fecha:</strong>
+      <%= reserva ? reserva.fecha : '' %>
+    </p>
+
+    <p>
+      <strong>Turno:</strong>
+      <%= reserva ? reserva.turno : '' %>
+    </p>
+  </article>
+
+  <% if (errores && errores.length > 0) { %>
+    <div class="alerta" role="alert">
+      <h3>No se pudo eliminar la reserva</h3>
+
+      <ul>
+        <% errores.forEach((error) => { %>
+          <li><%= error %></li>
+        <% }) %>
+      </ul>
+
+      <p>
+        El documento sigue intacto. Volvé a confirmar si querés borrarlo.
+      </p>
+    </div>
+  <% } %>
+
+  <form
+    class="formulario"
+    action="/reservas/<%= id %>/eliminar"
+    method="POST"
+  >
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="hidden" name="confirmar" value="si">
+
+    <button type="submit" class="boton">
+      Sí, eliminar definitivamente
+    </button>
+  </form>
+
+  <div class="botones">
+    <a
+      href="/reservas/<%= id %>"
+      class="boton boton-secundario"
+    >
+      Cancelar y volver al detalle
+    </a>
+  </div>
+</section>
