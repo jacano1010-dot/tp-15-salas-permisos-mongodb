@@ -223,7 +223,7 @@ En Postman usar `http://localhost:3000`, *Authorization: No Auth*, el administra
 | 23 | Ambos | Pedir `/` y `/css/estilos.css` | `200`; cabeceras de Helmet y CSS servido |
 | 24 | Ambos | Buscar, filtrar, ordenar y paginar sin sesión | Mismos totales y páginas que TP 14 |
 
-Las comprobaciones técnicas de esta tabla están registradas en `evidencias/REGISTRO-TP15.md`. La revisión final en Postman y navegador queda a cargo del estudiante antes de la entrega.
+Las comprobaciones técnicas de esta tabla están registradas en `evidencias/REGISTRO-TP15.md`. La revisión final en navegador y con `curl` la repitió el estudiante el 10/12/2026; los resultados observados están en la sección 12 de ese registro.
 
 ## 10. Dependencias y `npm audit`
 

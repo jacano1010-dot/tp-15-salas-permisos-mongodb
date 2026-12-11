@@ -200,14 +200,68 @@ Resultado sin aplicar cambios incompatibles:
 
 El arreglo de las críticas requiere `connect-mongo@6` y una versión mayor de Mongoose. No se ejecutó `npm audit fix --force` porque es un cambio incompatible. Queda documentado en el README.
 
-## 12. Revisión final pendiente del estudiante
+## 12. Revisión final del estudiante
 
-Las comprobaciones técnicas de arriba ya se ejecutaron contra la base real. Antes de entregar, el estudiante debe repetir en su Postman y en su navegador, con las dos cuentas ficticias:
+El 10/12/2026 el estudiante repitió la matriz en su equipo con las dos cuentas ficticias. Para llegar a `localhost` sin instalar el agente de Postman Web usó `curl` en la Terminal y el navegador para la parte web. Resultados observados:
 
-1. La secuencia `GET /api/auth/csrf`, registro, login, nuevo `GET /api/auth/csrf`, alta, PUT, PATCH y DELETE.
-2. Las operaciones ajenas con la segunda cuenta: `403` y datos sin cambios.
-3. Una URL directa de edición ajena en el navegador: página `403`.
-4. Un POST web sin `_csrf` y otro con un token anterior: `403`.
-5. Los cinco fallos y el sexto intento: `401` y luego `429` en web y API.
-6. La lectura privada del autor: propio `200`, ajeno `403`, sin hash.
-7. La reserva histórica: consultable, pero no editable ni eliminable.
+### API
+
+```text
+GET    /api/auth/csrf                        200, token de 64 caracteres
+POST   /api/auth/login (Ana)                 200
+GET    /api/auth/csrf tras el login          200, token distinto del anterior
+POST   /api/reservas sin propietario         201, dueño = id de la sesión
+PUT    /api/reservas/ID_PROPIO               200, propietario conservado
+PATCH  /api/reservas/ID_PROPIO               200
+DELETE /api/reservas/ID_PROPIO               204
+GET    /api/reservas/ID_BORRADO              404
+PATCH con el token anterior al login         403
+PATCH sin X-CSRF-Token                       403
+GET    /api/reservas/ID_PROPIO/autor         200 con el email de la cuenta
+POST   /api/auth/salir                       204
+GET    /api/auth/sesion tras salir           401
+POST   /api/reservas anónimo                 401
+POST   /api/auth/login (Bruno)               200
+PUT sobre ID_DE_ANA                          403
+PATCH sobre ID_DE_ANA                        403
+DELETE sobre ID_DE_ANA                       403
+GET    /api/reservas/ID_DE_ANA               200, datos intactos
+GET    /api/reservas/ID_DE_ANA/autor         403
+GET    /api/reservas/ID_DE_BRUNO/autor       200 con el email de la cuenta
+DELETE /api/reservas/DESCARTABLE_DE_BRUNO    204
+DELETE repetido                              404
+PUT con cuerpo incompleto                    400
+PATCH con ID válido inexistente              404
+PATCH con ID mal formado                     400
+GET    /api/reservas/ID_HISTORICA            200, propietario null
+PATCH  /api/reservas/ID_HISTORICA            403
+GET    /api/reservas/consulta?limite=20      200, sin claveHash ni emails de cuentas
+5 fallos de login y 6.º intento              401 ×5 y 429 con Retry-After: 899
+```
+
+### Formularios web y CSRF
+
+```text
+POST /reservas/ID_DE_ANA/editar sin _csrf -> 403 "La verificación del formulario venció o no es válida."
+POST /reservas/ID_DE_ANA/editar con _csrf -> 303
+GET  /api/reservas/ID_DE_ANA después      -> 200, datos intactos
+```
+
+### Navegador
+
+```text
+Sin sesión: /reservas/nueva y /reservas/ID/editar redirigen al login
+Con Ana: el listado muestra acciones solo en sus 3 reservas
+Edición por URL directa de una reserva de Bruno -> página 403
+/autor propio -> email de la cuenta; /autor ajeno -> 403
+Alta, edición, cambio de estado y eliminación propias -> funcionan
+Cierre de sesión -> el listado queda sin acciones de escritura
+Reserva histórica -> aviso visible y edición 403
+```
+
+### Observaciones
+
+- El contador de intentos quedó activo después de la prueba de límite y se limpió reiniciando el proceso, como está documentado en el README.
+- La descartable de Bruno se elimina a propósito en la prueba de `DELETE`. Se recupera con `node --env-file=.env scripts/crear-datos-practica.js`, que le asigna un `_id` nuevo y no modifica las reservas existentes.
+- La revisión se hizo en la sesión de trabajo del estudiante; no se adjuntaron capturas de pantalla.
+- Al terminar, el servidor de prueba se detuvo y el puerto 3000 quedó libre.
