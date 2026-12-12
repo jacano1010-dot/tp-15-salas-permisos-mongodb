@@ -263,5 +263,11 @@ Reserva histórica -> aviso visible y edición 403
 
 - El contador de intentos quedó activo después de la prueba de límite y se limpió reiniciando el proceso, como está documentado en el README.
 - La descartable de Bruno se elimina a propósito en la prueba de `DELETE`. Se recupera con `node --env-file=.env scripts/crear-datos-practica.js`, que le asigna un `_id` nuevo y no modifica las reservas existentes.
-- La revisión se hizo en la sesión de trabajo del estudiante; no se adjuntaron capturas de pantalla.
+- En lugar de capturas de pantalla, la corrida repetible del 11/12/2026 quedó registrada en `evidencias/MATRIZ-TP15.md`, con resultado observado y verificación posterior para cada caso.
 - Al terminar, el servidor de prueba se detuvo y el puerto 3000 quedó libre.
+
+### Corrida reproducible del 11/12/2026
+
+Se ejecutó `bash scripts/pruebas-matriz-tp15.sh` contra `reservas_salas_u15` (servidor en el puerto 3100 para no chocar con otro proceso). La salida completa está en `evidencias/MATRIZ-TP15.md`; el resumen fue **89 de 89 comprobaciones con el resultado esperado**.
+
+La matriz incluye 16 comprobaciones de entregables (archivos presentes, `.env` fuera de Git y `.env.example` sin credenciales) y 73 comprobaciones HTTP de permisos, CSRF, lectura privada, web, API, cabeceras y límite compartido. Los datos de prueba son ficticios.

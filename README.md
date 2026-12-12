@@ -225,6 +225,18 @@ En Postman usar `http://localhost:3000`, *Authorization: No Auth*, el administra
 
 Las comprobaciones técnicas de esta tabla están registradas en `evidencias/REGISTRO-TP15.md`. La revisión final en navegador y con `curl` la repitió el estudiante el 10/12/2026; los resultados observados están en la sección 12 de ese registro.
 
+### Matriz trazable y reproducible
+
+La tabla anterior es el resumen de casos. La versión completa, con **resultado observado** y **verificación posterior** caso por caso, está en [`evidencias/MATRIZ-TP15.md`](evidencias/MATRIZ-TP15.md). Se genera con un script que no imprime tokens, cookies ni contraseñas:
+
+```bash
+node --env-file=.env scripts/crear-datos-practica.js
+node --env-file=.env src/index.js          # en otra terminal
+ANA_CLAVE='...' BRUNO_CLAVE='...' bash scripts/pruebas-matriz-tp15.sh
+```
+
+Las claves de las cuentas ficticias se pasan por entorno y no se versionan; reemplazá `...` por las claves de práctica. La corrida del 11/12/2026 sobre `reservas_salas_u15` dio **89 de 89 comprobaciones con el resultado esperado**. El script también verifica que los entregables declarados estén presentes y que el `.env` privado no esté versionado.
+
 ## 10. Dependencias y `npm audit`
 
 `npm audit` informa avisos en dependencias transitivas y directas de la versión de Mongoose/MongoDB que ya usaba el TP 14:
@@ -239,8 +251,22 @@ Las comprobaciones técnicas de esta tabla están registradas en `evidencias/REG
 
 El arreglo de los avisos críticos exige `connect-mongo@6` y una versión mayor de Mongoose, es decir, un cambio incompatible. Según el enunciado, **no se aplicaron cambios incompatibles automáticamente**. Queda registrado como deuda técnica para una actualización coordinada, fuera del alcance de esta unidad. No se modificó la conexión a Atlas ni el esquema para “tapar” el aviso.
 
-## 11. Entrega
+## 11. Entregables incluidos
 
-Repositorio de GitHub con al menos un commit propio. Incluye fuentes, vistas, `public`, `package.json`, `package-lock.json`, `.env.example`, scripts, README y evidencias.
+Repositorio de GitHub con commits propios. Esta es la lista de lo que está efectivamente versionado, no solo descrito:
+
+| Entregable | Ubicación | Comprobación |
+| --- | --- | --- |
+| Código del servidor | `src/` (`app.js`, `index.js`, `config/`, `controladores/`, `middleware/`, `modelos/`, `rutas/`, `servicios/`) | Carpetas y archivos presentes |
+| Vistas EJS | `views/` (`auth/`, `reservas/`, `layouts/main.ejs`, `error.ejs`, `inicio.ejs`, `no-encontrado.ejs`, `sin-permiso.ejs`) | Archivos presentes |
+| Estáticos | `public/css/estilos.css`, `public/img/TorosGym.png` | Archivos presentes |
+| Manifiesto y lockfile | `package.json`, `package-lock.json` | Archivos presentes |
+| Configuración de ejemplo | `.env.example` en la raíz | Solo marcadores; `SESSION_SECRET=` vacío |
+| Scripts | `scripts/comprobar-conexion.js`, `crear-datos-practica.js`, `crear-reserva.js`, `listar-reservas.js`, `pruebas-matriz-tp15.sh` | Archivos presentes |
+| Documentación | `README.md` | Este archivo |
+| Evidencias | `evidencias/REGISTRO-TP11.md` a `REGISTRO-TP15.md`, `evidencias/MATRIZ-TP15.md`, `evidencias/tp10/*.png` | Archivos presentes |
+| Configuración de estilo y Git | `.prettierrc`, `eslint.config.js`, `.gitignore` | Archivos presentes |
+
+El análisis estático de la devolución omitió `.env.example` por considerarlo “archivo sensible”. **No falta**: está en la raíz del repositorio y su contenido exacto, sin secretos, se reproduce en la sección 1. La matriz de comprobaciones también lo verifica ([1]–[16]).
 
 No se incluyen `.env`, `node_modules`, `.git`, credenciales, contraseñas reales, cookies, tokens ni hashes. No se entrega ZIP en lugar del enlace.
