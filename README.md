@@ -259,7 +259,7 @@ Repositorio de GitHub con commits propios. Esta es la lista de lo que está efec
 | --- | --- | --- |
 | Código del servidor | `src/` (`app.js`, `index.js`, `config/`, `controladores/`, `middleware/`, `modelos/`, `rutas/`, `servicios/`) | Carpetas y archivos presentes |
 | Vistas EJS | `views/` (`auth/`, `reservas/`, `layouts/main.ejs`, `error.ejs`, `inicio.ejs`, `no-encontrado.ejs`, `sin-permiso.ejs`) | Archivos presentes |
-| Estáticos | `public/css/estilos.css`, `public/img/TorosGym.png` | Archivos presentes |
+| Estáticos | `public/css/estilos.css` | Archivo presente |
 | Manifiesto y lockfile | `package.json`, `package-lock.json` | Archivos presentes |
 | Configuración de ejemplo | `.env.example` en la raíz | Solo marcadores; `SESSION_SECRET=` vacío |
 | Scripts | `scripts/comprobar-conexion.js`, `crear-datos-practica.js`, `crear-reserva.js`, `listar-reservas.js`, `pruebas-matriz-tp15.sh` | Archivos presentes |
